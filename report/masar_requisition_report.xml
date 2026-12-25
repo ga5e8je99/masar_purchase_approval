@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="action_report_masar_requisition" model="ir.actions.report">
+        <field name="name">Purchase Requisition</field>
+        <field name="model">masar.purchase.requisition</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">masar_purchase_approval.report_masar_requisition</field>
+        <field name="print_report_name">'Requisition - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_masar_purchase_requisition"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_masar_requisition_document">
+        <t t-call="web.external_layout" company="o.company_id">
+            <t t-set="o" t-value="o.with_context(lang=o.requester_id.lang)"/>
+            <div class="page">
+                <h2 class="mt-4">
+                    Purchase Requisition <span t-field="o.name"/>
+                </h2>
+                <div class="row mt-4 mb-4">
+                    <div class="col-6">
+                        <strong>Requested by</strong>
+                        <div t-field="o.requester_id"/>
+                    </div>
+                    <div class="col-3">
+                        <strong>Request date</strong>
+                        <div t-field="o.date_requested"/>
+                    </div>
+                    <div class="col-3">
+                        <strong>Required by</strong>
+                        <div t-field="o.date_required"/>
+                    </div>
+                </div>
+                <table class="table table-sm o_main_table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th class="text-end">Quantity</th>
+                            <th class="text-end">Unit Price</th>
+                            <th class="text-end">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="o.line_ids" t-as="line">
+                            <td><span t-field="line.name"/></td>
+                            <td class="text-end"><span t-field="line.product_qty"/></td>
+                            <td class="text-end"><span t-field="line.price_unit"/></td>
+                            <td class="text-end"><span t-field="line.subtotal"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="row justify-content-end">
+                    <div class="col-4">
+                        <table class="table table-sm">
+                            <tr>
+                                <td><strong>Estimated total</strong></td>
+                                <td class="text-end"><span t-field="o.amount_total"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                <div t-if="o.justification" class="mt-4">
+                    <strong>Justification</strong>
+                    <p t-field="o.justification"/>
+                </div>
+                <div t-if="o.approval_ids" class="mt-4">
+                    <strong>Approval</strong>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Level</th>
+                                <th>Approver Group</th>
+                                <th>Status</th>
+                                <th>Decision By</th>
+                                <th>Decision Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="o.approval_ids" t-as="step">
+                                <td><span t-field="step.sequence"/></td>
+                                <td><span t-field="step.group_id"/></td>
+                                <td><span t-field="step.state"/></td>
+                                <td><span t-field="step.user_id"/></td>
+                                <td><span t-field="step.date_action"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div t-if="o.rejection_reason" class="mt-4">
+                    <strong>Rejection reason</strong>
+                    <p t-field="o.rejection_reason"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_masar_requisition">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="masar_purchase_approval.report_masar_requisition_document"
+                   t-lang="o.requester_id.lang"/>
+            </t>
+        </t>
+    </template>
+
+</odoo>

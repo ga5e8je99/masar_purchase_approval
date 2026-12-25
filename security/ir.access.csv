@@ -1,0 +1,16 @@
+id,name,model_id,group_id/id,operation,domain
+access_requisition_user_create,Requisition: create,masar.purchase.requisition,group_requisition_user,c,
+access_requisition_user_read_write,Requisition: own drafts and submitted documents,masar.purchase.requisition,group_requisition_user,ru,"['|', ('requester_id', '=', user.id), ('state', '!=', 'draft')]"
+access_requisition_user_delete,Requisition: delete own draft,masar.purchase.requisition,group_requisition_user,d,"[('requester_id', '=', user.id), ('state', 'in', ('draft', 'cancelled'))]"
+access_requisition_manager,Requisition: manager,masar.purchase.requisition,group_requisition_manager,crud,
+access_requisition_company,Requisition: multi-company restriction,masar.purchase.requisition,,crud,"[('company_id', 'in', company_ids)]"
+access_requisition_line_user,Requisition Line: user,masar.purchase.requisition.line,group_requisition_user,crud,
+access_requisition_line_manager,Requisition Line: manager,masar.purchase.requisition.line,group_requisition_manager,crud,
+access_approval_user_read,Approval Step: read,masar.purchase.approval,group_requisition_user,r,
+access_approval_approver_write,Approval Step: approver,masar.purchase.approval,group_requisition_approver,ru,
+access_approval_manager,Approval Step: manager,masar.purchase.approval,group_requisition_manager,crud,
+access_approval_company,Approval Step: multi-company restriction,masar.purchase.approval,,crud,"[('company_id', 'in', company_ids)]"
+access_rule_user_read,Approval Rule: read,masar.approval.rule,group_requisition_user,r,
+access_rule_manager,Approval Rule: manager,masar.approval.rule,group_requisition_manager,crud,
+access_rule_company,Approval Rule: multi-company restriction,masar.approval.rule,,crud,"[('company_id', 'in', company_ids)]"
+access_wizard_user,Approval Wizard: user,masar.approval.action.wizard,group_requisition_user,crud,

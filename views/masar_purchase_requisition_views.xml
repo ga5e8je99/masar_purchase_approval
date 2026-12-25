@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ==================== Form ==================== -->
+    <record id="view_masar_purchase_requisition_form" model="ir.ui.view">
+        <field name="name">masar.purchase.requisition.form</field>
+        <field name="model">masar.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Purchase Requisition">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval"
+                            class="btn-primary" invisible="state not in ('draft', 'rejected')"/>
+                    <button name="action_open_approve_wizard" type="object" string="Approve"
+                            class="btn-primary" invisible="not can_approve"/>
+                    <button name="action_open_reject_wizard" type="object" string="Reject"
+                            invisible="not can_approve"/>
+                    <button name="action_create_rfq" type="object" string="Create RFQ"
+                            class="btn-primary" invisible="state != 'approved'"/>
+                    <button name="action_view_purchase_order" type="object" string="View RFQ"
+                            invisible="not purchase_order_id"/>
+                    <button name="action_reset_draft" type="object" string="Reset to Draft"
+                            invisible="state not in ('rejected', 'cancelled')"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                            invisible="state in ('cancelled', 'rfq')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,rfq"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="requester_id" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="vendor_id" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="date_requested" readonly="state not in ('draft', 'rejected')"/>
+                            <field name="date_required" readonly="state not in ('draft', 'rejected')"/>
+                        </group>
+                        <group>
+                            <field name="amount_total"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="approval_progress" invisible="not approval_ids"/>
+                            <field name="current_group_id" invisible="state != 'submitted'"/>
+                            <field name="purchase_order_id" invisible="not purchase_order_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="can_approve" invisible="1"/>
+                            <field name="is_approver" invisible="1"/>
+                            <field name="pending_approval_count" invisible="1"/>
+                            <field name="approver_partner_ids" invisible="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Lines" name="lines">
+                            <field name="line_ids" readonly="state not in ('draft', 'rejected')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_id"/>
+                                    <field name="name"/>
+                                    <field name="product_qty"/>
+                                    <field name="product_uom_id" groups="uom.group_uom"/>
+                                    <field name="price_unit"/>
+                                    <field name="currency_id" invisible="1"/>
+                                    <field name="subtotal" sum="Estimated Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Approval Steps" name="approvals" invisible="not approval_ids">
+                            <field name="approval_ids" readonly="1">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="group_id"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'approved'"
+                                           decoration-danger="state == 'rejected'"
+                                           decoration-warning="state == 'pending'"/>
+                                    <field name="user_id"/>
+                                    <field name="date_action"/>
+                                    <field name="comment"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Justification" name="justification">
+                            <field name="justification"
+                                   readonly="state not in ('draft', 'rejected')"
+                                   placeholder="What is this purchase for?"/>
+                            <field name="rejection_reason" invisible="not rejection_reason"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- ==================== List ==================== -->
+    <record id="view_masar_purchase_requisition_list" model="ir.ui.view">
+        <field name="name">masar.purchase.requisition.list</field>
+        <field name="model">masar.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Purchase Requisitions"
+                  decoration-success="state == 'approved'"
+                  decoration-info="state == 'submitted'"
+                  decoration-muted="state in ('cancelled', 'rejected')">
+                <field name="name"/>
+                <field name="requester_id"/>
+                <field name="vendor_id" optional="show"/>
+                <field name="date_requested" optional="show"/>
+                <field name="date_required" optional="hide"/>
+                <field name="current_group_id" optional="show" invisible="state != 'submitted'"/>
+                <field name="amount_total" sum="Estimated Total"/>
+                <field name="currency_id" invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+                <field name="state" widget="badge"
+                       decoration-success="state == 'approved'"
+                       decoration-info="state == 'submitted'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-muted="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- ==================== Search ==================== -->
+    <record id="view_masar_purchase_requisition_search" model="ir.ui.view">
+        <field name="name">masar.purchase.requisition.search</field>
+        <field name="model">masar.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <search string="Purchase Requisitions">
+                <field name="name" string="Requisition"/>
+                <field name="requester_id"/>
+                <field name="vendor_id"/>
+                <filter name="filter_my_requests" string="My Requests"
+                        domain="[('requester_id', '=', uid)]"/>
+                <filter name="filter_to_approve" string="Waiting Approval"
+                        domain="[('state', '=', 'submitted')]"/>
+                <separator/>
+                <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                <filter name="filter_approved" string="Approved" domain="[('state', '=', 'approved')]"/>
+                <filter name="filter_rejected" string="Rejected" domain="[('state', '=', 'rejected')]"/>
+                <group>
+                    <filter name="group_state" string="Status" domain="[]" context="{'group_by': 'state'}"/>
+                    <filter name="group_requester" string="Requested By" domain="[]" context="{'group_by': 'requester_id'}"/>
+                    <filter name="group_vendor" string="Vendor" domain="[]" context="{'group_by': 'vendor_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ==================== Graph ==================== -->
+    <record id="view_masar_purchase_requisition_graph" model="ir.ui.view">
+        <field name="name">masar.purchase.requisition.graph</field>
+        <field name="model">masar.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <graph string="Purchase Requisitions" type="bar">
+                <field name="requester_id"/>
+                <field name="amount_total" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ==================== Actions ==================== -->
+    <record id="action_masar_purchase_requisition" model="ir.actions.act_window">
+        <field name="name">Purchase Requisitions</field>
+        <field name="res_model">masar.purchase.requisition</field>
+        <field name="view_mode">list,form,graph</field>
+        <field name="search_view_id" ref="view_masar_purchase_requisition_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first purchase requisition
+            </p>
+            <p>
+                Describe what you need, submit it, and it goes through the approval
+                matrix configured for your company.
+            </p>
+        </field>
+    </record>
+
+</odoo>

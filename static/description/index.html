@@ -1,0 +1,33 @@
+<section style="font-family:Arial,Helvetica,sans-serif;color:#333;max-width:900px;margin:0 auto;">
+    <h1>Masar Purchase Approval</h1>
+    <p style="font-size:16px;">
+        Purchase requisitions with a configurable, multi-level approval workflow for Odoo 20.
+    </p>
+
+    <h2>Why</h2>
+    <p>
+        In most companies a purchase does not start with a vendor and a price. It starts
+        with a person saying "we need this", and with somebody else agreeing to pay for it.
+        This module models that first half of the purchase process properly, then hands the
+        approved document to the standard Purchase app.
+    </p>
+
+    <h2>Features</h2>
+    <ul>
+        <li>Requisition document with product lines, estimated costs and a suggested vendor.</li>
+        <li>Approval matrix by amount range, approver group and level order.</li>
+        <li>Approval steps are snapshotted on submission, so the audit trail never changes.</li>
+        <li>Segregation of duties: no self approval unless a rule explicitly allows it.</li>
+        <li>Chatter tracking, three mail templates and a printable PDF requisition.</li>
+        <li>One click from an approved requisition to a draft request for quotation.</li>
+        <li>Groups and record rules written for the Odoo 20 access model, multi-company ready.</li>
+    </ul>
+
+    <h2>How it works</h2>
+    <ol>
+        <li>A requester fills the requisition and submits it.</li>
+        <li>The module reads the approval matrix and creates one approval step per matching level.</li>
+        <li>Approvers approve or reject with a comment, in order, until the last level decides.</li>
+        <li>An approved requisition becomes a request for quotation in one click.</li>
+    </ol>
+</section>

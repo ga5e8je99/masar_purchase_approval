@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Application scope shown on the user form -->
+    <record model="res.groups.privilege" id="res_groups_privilege_masar_requisition">
+        <field name="name">Purchase Requisitions</field>
+        <field name="sequence">9</field>
+        <field name="category_id" ref="base.module_category_supply_chain"/>
+    </record>
+
+    <record id="group_requisition_user" model="res.groups">
+        <field name="name">Requester</field>
+        <field name="sequence">10</field>
+        <field name="comment">Can create purchase requisitions and follow their own documents.</field>
+        <field name="implied_ids" eval="[(4, ref('base.group_user')), (4, ref('purchase.group_purchase_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_masar_requisition"/>
+    </record>
+
+    <record id="group_requisition_approver" model="res.groups">
+        <field name="name">Approver</field>
+        <field name="sequence">20</field>
+        <field name="comment">Can approve or reject the requisitions that reach their approval level.</field>
+        <field name="implied_ids" eval="[(4, ref('group_requisition_user'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_masar_requisition"/>
+    </record>
+
+    <record id="group_requisition_manager" model="res.groups">
+        <field name="name">Requisition Manager</field>
+        <field name="sequence">30</field>
+        <field name="comment">Administers the approval matrix and sees every requisition.</field>
+        <field name="implied_ids" eval="[(4, ref('group_requisition_approver'))]"/>
+        <field name="privilege_id" ref="res_groups_privilege_masar_requisition"/>
+        <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>
+    </record>
+
+</odoo>

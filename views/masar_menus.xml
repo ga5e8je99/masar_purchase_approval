@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_masar_requisition_root"
+              name="Requisitions"
+              parent="purchase.menu_purchase_root"
+              sequence="5"
+              groups="group_requisition_user"/>
+
+    <menuitem id="menu_masar_purchase_requisition"
+              name="Purchase Requisitions"
+              parent="menu_masar_requisition_root"
+              action="action_masar_purchase_requisition"
+              sequence="10"/>
+
+    <menuitem id="menu_masar_requisition_config"
+              name="Configuration"
+              parent="menu_masar_requisition_root"
+              sequence="90"
+              groups="group_requisition_manager"/>
+
+    <menuitem id="menu_masar_approval_rule"
+              name="Approval Rules"
+              parent="menu_masar_requisition_config"
+              action="action_masar_approval_rule"
+              sequence="10"/>
+
+</odoo>

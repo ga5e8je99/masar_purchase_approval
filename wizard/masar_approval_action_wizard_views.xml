@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_masar_approval_action_wizard_form" model="ir.ui.view">
+        <field name="name">masar.approval.action.wizard.form</field>
+        <field name="model">masar.approval.action.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Approve or Reject">
+                <group>
+                    <field name="requisition_id" readonly="1"/>
+                    <field name="action" widget="radio"/>
+                    <field name="comment"
+                           placeholder="Optional when approving, required when rejecting."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+</odoo>
