@@ -2,7 +2,7 @@
 
 Purchase requisitions with a configurable, multi-level approval workflow for **Odoo 20**.
 
-![Purchase requisition waiting for approval](docs/screenshots/02-requisition-form.png)
+![Purchase requisition waiting for approval](docs/screenshots/02-requisition-1-waiting-approval.png)
 
 ## In two minutes
 
@@ -22,39 +22,62 @@ Everything the module needs is in this repository. It depends only on the standa
 
 ## The flow, with screenshots
 
-**1. The requisition list.** Two documents: one still waiting for approval, one already
-turned into an RFQ.
+Every screenshot below comes from one running Odoo 20 instance with two requisitions raised
+by the same requester. The first document runs the whole way through; the second is rejected
+at the top level.
 
-![Requisition list](docs/screenshots/01-requisition-list.png)
+**1. A requisition, as the requester leaves it.** `REQ/2026/00001`: eight laptops and eight
+docking stations from Delta Office Systems, 18,680 in total, still in draft.
 
-**2. The requisition itself.** Status bar, requester, suggested vendor, estimated total,
-and the chatter where the approval notification was posted.
+![Draft requisition](docs/screenshots/01-requisition-1-created.png)
 
-![Requisition form](docs/screenshots/02-requisition-form.png)
+**2. Submitted.** The same document, now waiting for approval. The matrix has produced two
+steps for this amount, the chatter shows the notification that went to the first approver,
+and the header offers only Cancel, because the document cannot be edited while it is in
+flight.
 
-**3. The approval steps.** The matrix produced two levels for this amount: the Approver
-group, then the Requisition Manager above 10,000.
+![Waiting for approval](docs/screenshots/02-requisition-1-waiting-approval.png)
 
-![Approval steps](docs/screenshots/03-approval-steps.png)
+**3. The approval steps it generated.** Level 10 for the Approver group, level 20 for the
+Requisition Manager because the total is above 10,000. Both pending, each carrying the rule
+it came from.
 
-**4. Approving.** A small wizard collects the decision and a comment; a rejection requires
-one.
+![Approval steps](docs/screenshots/03-requisition-1-approval-steps.png)
 
-![Approve dialog](docs/screenshots/04-approve-dialog.png)
+**4. Approving at level 10.** Karim Fathy, the approver, gets a one-field dialog: the
+decision and a comment.
 
-**5. Approved.** Every level has approved and the document is ready to be converted.
+![Approve dialog](docs/screenshots/04-requisition-1-approve-dialog.png)
 
-![Approved requisition](docs/screenshots/05-requisition-approved.png)
+**5. Approved.** Both levels said yes. The chatter records who approved at which level, the
+requester gets a mail, and the button that turns the requisition into an RFQ appears.
 
-**6. The request for quotation it produced.** Same lines, same prices, vendor filled in,
-`Source` pointing back at the requisition.
+![Approved requisition](docs/screenshots/05-requisition-1-approved.png)
 
-![Request for quotation](docs/screenshots/06-request-for-quotation.png)
+**6. The request for quotation it produced.** `P00001`, from the same requisition: same two
+lines, same quantities, same prices, same vendor, same total. The breadcrumb shows where it
+came from.
 
-**7. The matrix itself.** Editable in the UI: amount range, approver group, level order,
-and whether the requester may approve their own document at that level.
+![Request for quotation](docs/screenshots/06-requisition-1-rfq.png)
 
-![Approval rules](docs/screenshots/07-approval-rules.png)
+**7. The link back.** The RFQ's `Source` field is the requisition that created it.
+
+![RFQ source document](docs/screenshots/07-requisition-1-rfq-source.png)
+
+**8. A rejection, at the top level.** `REQ/2026/00002`, six standing desks. Level 10 approved
+it; level 20 rejected it with a reason, which is kept on the step, on the document and in the
+mail to the requester.
+
+![Rejected requisition](docs/screenshots/08-requisition-2-rejected.png)
+
+**9. Both documents together.** One turned into an RFQ, one rejected, in the same list.
+
+![Requisition list](docs/screenshots/09-requisition-list-both.png)
+
+**10. The matrix itself.** Editable in the UI: amount range, approver group, level order, and
+whether the requester may approve their own document at that level.
+
+![Approval rules](docs/screenshots/10-approval-matrix.png)
 
 ## What it adds to a standard Odoo 20 install
 
