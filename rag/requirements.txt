@@ -1,0 +1,5 @@
+# RAG service for the Masar ERP documents.
+fastapi>=0.115
+uvicorn>=0.32
+psycopg[binary]>=3.2
+fastembed>=0.4

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Masar ERP docs assistant</title>
+<style>
+  :root { color-scheme: dark; --bg:#0d1117; --panel:#161b22; --line:#30363d; --text:#e6edf3; --muted:#8b949e; --accent:#3fb950; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 20px 80px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 24px; font-size: 14px; }
+  form { display: flex; gap: 8px; margin-bottom: 24px; }
+  input[type=text] { flex:1; padding: 11px 13px; border-radius: 8px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-size:15px; }
+  button { padding: 11px 18px; border-radius: 8px; border:1px solid var(--line); background:var(--accent); color:#04120a; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.6; cursor: default; }
+  .card { background: var(--panel); border:1px solid var(--line); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+  .badge { display:inline-block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); border:1px solid var(--line); border-radius:999px; padding:2px 8px; margin-left:8px; }
+  .answer { font-size: 16px; }
+  .source { border-top:1px solid var(--line); padding:12px 0 0; margin-top:12px; }
+  .source:first-child { border-top:0; margin-top:0; padding-top:0; }
+  .source .meta { color: var(--muted); font-size: 12.5px; margin-bottom:6px; }
+  .source pre { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace; color:#c9d1d9; margin:0; }
+  .err { color:#f85149; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Masar ERP docs assistant</h1>
+  <p class="sub">Answers come from the module's own documents and approval rules, with the passages they came from.</p>
+  <form id="ask">
+    <input type="text" id="q" placeholder="Who approves a requisition for 18,000?" autocomplete="off">
+    <button id="go">Ask</button>
+  </form>
+  <div id="out"></div>
+</main>
+<script>
+const out = document.getElementById('out');
+const form = document.getElementById('ask');
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const go = document.getElementById('go');
+  go.disabled = true;
+  out.innerHTML = '<div class="card">Searching the documents...</div>';
+  try {
+    const res = await fetch('/ask?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || res.statusText);
+    const sources = (data.sources || []).map(s => `
+      <div class="source">
+        <div class="meta">[${s.n}] ${s.document} &middot; ${s.heading} &middot; score ${s.score}
+          &middot; ${s.by_vector ? 'vector' : ''}${s.by_vector && s.by_keyword ? ' + ' : ''}${s.by_keyword ? 'keyword' : ''}</div>
+        <pre>${s.excerpt.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</pre>
+      </div>`).join('');
+    out.innerHTML = `
+      <div class="card">
+        <div class="answer">${data.answer.replace(/[<>&]/g, c => ({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))}</div>
+        <span class="badge">${data.mode} answer &middot; ${data.model || ''}</span>
+      </div>
+      <div class="card"><div class="meta" style="color:#8b949e;font-size:12.5px;margin-bottom:10px">Passages used</div>${sources}</div>`;
+  } catch (err) {
+    out.innerHTML = '<div class="card err">' + err.message + '</div>';
+  } finally {
+    go.disabled = false;
+  }
+});
+
+// ?q=... runs a question straight away, so a link can point at one answer.
+const preset = new URLSearchParams(location.search).get('q');
+if (preset) {
+  document.getElementById('q').value = preset;
+  form.requestSubmit();
+}
+</script>
+</body>
+</html>

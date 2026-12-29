@@ -165,6 +165,25 @@ odoo -c /etc/odoo/odoo.conf -d YOUR_DB -u masar_purchase_approval \
      --test-tags /masar_purchase_approval --stop-after-init
 ```
 
+## Docs assistant (RAG)
+
+`rag/` is a companion service that answers questions about this module's
+documents - the approval matrix, the workflow, the groups - and shows the
+passages each answer came from. It chunks the README, the views and the data
+files, embeds them with a local model, stores the vectors in PostgreSQL with
+pgvector, and retrieves with a fusion of vector search and full-text search.
+It does not touch the Odoo module or its tests.
+
+```bash
+docker compose up -d db rag
+curl -X POST localhost:8070/reindex   # first run, or after editing a document
+open http://localhost:8070            # ask: "Who approves a requisition for 18,000?"
+```
+
+It runs with no API key: answers are built from the retrieved passages, each
+one tagged with its source. Set `ANSWER_MODE=llm` and `OPENAI_API_KEY` to have a
+model phrase the same passages instead. Details and configuration: `rag/README.md`.
+
 ## Install
 
 ### Docker (nothing installed on your machine)
